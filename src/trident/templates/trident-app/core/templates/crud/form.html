@@ -17,8 +17,8 @@
         <textarea id="field-{{ field.name }}" name="{{ field.name }}" rows="4" {% if field.required %}required{% endif %}>{{ values.get(field.name, "") if values else "" }}</textarea>
       {% elif field.type == "boolean" %}
         <select id="field-{{ field.name }}" name="{{ field.name }}">
-          <option value="0" {% if values and not values.get(field.name) %}selected{% endif %}>No</option>
-          <option value="1" {% if values and values.get(field.name) %}selected{% endif %}>Yes</option>
+          <option value="0" {% if values and values.get(field.name) in (0, "0", false, "false", "no", "off", none, "") %}selected{% endif %}>No</option>
+          <option value="1" {% if values and values.get(field.name) in (1, "1", true, "true", "yes", "on") %}selected{% endif %}>Yes</option>
         </select>
       {% else %}
         <input id="field-{{ field.name }}" name="{{ field.name }}"
