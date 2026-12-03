@@ -7,7 +7,6 @@ from __future__ import annotations
 import re
 import sqlite3
 from contextlib import contextmanager
-from pathlib import Path
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
