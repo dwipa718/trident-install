@@ -44,3 +44,23 @@ code,.code{font-family:var(--mono);font-size:.92em;background:var(--card);border
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .section-label{text-align:center;margin:24px 0 0}
 @media(max-width:600px){.welcome-crud{padding:18px 14px;margin-left:0;margin-right:0}.crud-heading{flex-direction:column;gap:10px}.crud-count{align-self:flex-start}.quick-create{flex-direction:column}.quick-create input{min-height:42px}.quick-create .btn{justify-content:center}.crud-foot{align-items:flex-start;flex-direction:column}.quick-row{gap:7px}.text-action{padding:6px 3px}}
+
+
+/* Generated resource management */
+.resource-panel,.resource-form-card{max-width:1000px;margin:0 auto 48px;text-align:left}
+.resource-search{display:flex;gap:10px;margin-bottom:18px}
+.resource-search input,.resource-form input,.resource-form textarea,.resource-form select{box-sizing:border-box;width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--fg);font:inherit}
+.resource-search input{flex:1;min-width:0}
+.table-wrap{width:100%;overflow-x:auto}
+.resource-table{width:100%;border-collapse:collapse;font-size:14px}
+.resource-table th,.resource-table td{padding:12px 10px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+.resource-table th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.resource-actions{display:flex;align-items:center;gap:12px}
+.resource-actions a{color:var(--accent);font-weight:600}
+.resource-actions form{display:inline}
+.resource-form{display:grid;gap:9px}
+.resource-form label{font-size:13px;font-weight:600;margin-top:8px}
+.resource-form label span{color:#d14343}
+.resource-form textarea{resize:vertical}
+.resource-form .actions{margin-top:14px}
+.resource-panel .crud-foot{display:block}
