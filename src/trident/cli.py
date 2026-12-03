@@ -176,6 +176,12 @@ def build_parser() -> argparse.ArgumentParser:
     create.add_argument("app_name", help="Target directory, for example my-app")
     create.add_argument("-f", "--force", action="store_true", help="Replace a non-empty target directory")
 
+    generate = subparsers.add_parser("generate", help="Generate application resources")
+    generators = generate.add_subparsers(dest="generator")
+    crud = generators.add_parser("crud", help="Generate a SQLite CRUD resource")
+    crud.add_argument("name", help="Resource name, for example products")
+    crud.add_argument("--fields", required=True, help="Comma-separated name:type fields")
+
     subparsers.add_parser("list", help="List available starter templates")
     subparsers.add_parser("doctor", help="Check the local Python environment")
 
@@ -188,6 +194,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "create":
         return scaffold(args.template, args.app_name, force=args.force)
+    if args.command == "generate" and args.generator == "crud":
+        return generate_crud_resource(args.name, args.fields)
     if args.command == "list":
         for name in _available_templates():
             print(name)
