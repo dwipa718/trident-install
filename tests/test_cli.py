@@ -62,3 +62,35 @@ def test_generate_crud_rejects_unsafe_fields(tmp_path, monkeypatch, capsys):
 
     assert main(["generate", "crud", "products", "--fields", "name:string; DROP TABLE users"]) == 2
     assert "invalid field" in capsys.readouterr().err
+
+
+def test_upgrade_uses_current_python_and_reinstalls_source(monkeypatch, capsys):
+    from types import SimpleNamespace
+    import trident.cli as cli
+
+    calls = []
+
+    def fake_run(command, check):
+        calls.append((command, check))
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(cli, "__version__", "0.2.0")
+    monkeypatch.setattr("trident.cli.__import__", __import__, raising=False)
+    import subprocess
+    monkeypatch.setattr(subprocess, "run", fake_run)
+
+    assert main(["upgrade"]) == 0
+    command, check = calls[0]
+    assert command[:3] == [cli.sys.executable, "-m", "pip"]
+    assert "--force-reinstall" in command
+    assert "--no-deps" in command
+    assert command[-1].endswith("feature/professional-lightweight-core")
+    assert check is False
+    assert "upgrade completed" in capsys.readouterr().out.lower()
+
+
+def test_update_is_upgrade_alias(monkeypatch):
+    import trident.cli as cli
+
+    monkeypatch.setattr(cli, "upgrade_trident", lambda: 7)
+    assert main(["update"]) == 7
