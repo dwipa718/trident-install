@@ -6,6 +6,7 @@ import argparse
 import json
 import re
 import shutil
+import subprocess
 import sys
 from importlib import resources
 from pathlib import Path
@@ -186,7 +187,7 @@ def upgrade_trident() -> int:
     ]
     print(f"Upgrading Trident {__version__} using {sys.executable}...")
     try:
-        result = __import__("subprocess").run(command, check=False)
+        result = subprocess.run(command, check=False)
     except OSError as exc:
         print(f"Error: could not start pip: {exc}", file=sys.stderr)
         return 1
