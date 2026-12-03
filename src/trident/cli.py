@@ -124,8 +124,12 @@ FIELD_TYPES = {"string", "text", "integer", "decimal", "boolean", "date"}
 
 def generate_crud_resource(resource_name: str, fields_spec: str) -> int:
     """Write a declarative resource file into the current Trident project."""
-    if not re.fullmatch(r"[a-z][a-z0-9_]{0,47}", resource_name):
-        print("Error: resource name must start with a lowercase letter and contain only lowercase letters, digits, or underscores.", file=sys.stderr)
+    if (
+        not re.fullmatch(r"[a-z][a-z0-9_]{0,47}", resource_name)
+        or resource_name.startswith("sqlite_")
+        or resource_name in {"tasks", "users"}
+    ):
+        print("Error: resource name must be a non-reserved lowercase identifier.", file=sys.stderr)
         return 2
     project = Path.cwd()
     if not (project / "app.py").is_file() or not (project / "core" / "crud.py").is_file():
