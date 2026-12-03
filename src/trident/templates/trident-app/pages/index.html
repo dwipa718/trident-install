@@ -10,19 +10,86 @@
   <div class="glow" aria-hidden="true"></div>
   {{ logo(72) }}
   <h1>Welcome to {{ app_name }}</h1>
-  <p class="lead">Get started by editing {{ code("pages/index.html") }}</p>
+  <p class="lead">A clean Flask foundation. Build something useful, quickly.</p>
   <div class="actions">
     {{ button("Read the docs", "/docs") }}
-    {{ button("About", "/about", "secondary") }}
+    {{ button("Explore CRUD", "#quick-crud", "secondary") }}
   </div>
 </section>
 
+<section class="welcome-crud" id="quick-crud">
+  <div class="crud-heading">
+    <div>
+      <span class="eyebrow">BUILT-IN SQLITE DEMO</span>
+      <h2>Your first CRUD workspace</h2>
+      <p>Create, view, edit, complete, and delete records right here — no page hopping.</p>
+    </div>
+    <span class="crud-count">{{ tasks|length }} {{ "record" if tasks|length == 1 else "records" }}</span>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="notice notice-{{ category }}" role="status">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <form class="quick-create" method="post" action="{{ url_for('create_task') }}">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="/">
+    <label class="sr-only" for="new-task-title">New task title</label>
+    <input id="new-task-title" name="title" type="text" maxlength="200"
+           placeholder="What needs to get done?" required>
+    <button class="btn btn-primary" type="submit">Add record <span aria-hidden="true">＋</span></button>
+  </form>
+
+  {% if tasks %}
+    <div class="quick-list">
+      {% for task in tasks %}
+        <article class="quick-row">
+          <form method="post" action="{{ url_for('toggle_task', task_id=task.id) }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="next" value="/">
+            <button class="check-btn {{ 'is-done' if task.done else '' }}" type="submit"
+                    aria-label="{{ 'Mark incomplete' if task.done else 'Mark complete' }}">
+              {{ "✓" if task.done else "" }}
+            </button>
+          </form>
+          <form class="inline-edit" method="post" action="{{ url_for('update_task_inline', task_id=task.id) }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="next" value="/">
+            <label class="sr-only" for="task-{{ task.id }}">Edit task</label>
+            <input id="task-{{ task.id }}" name="title" value="{{ task.title }}"
+                   maxlength="200" required class="{{ 'task-done' if task.done else '' }}">
+            <button class="text-action" type="submit">Save</button>
+          </form>
+          <form method="post" action="{{ url_for('delete_task', task_id=task.id) }}"
+                onsubmit="return confirm('Delete this record?')">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="next" value="/">
+            <button class="text-action danger" type="submit">Delete</button>
+          </form>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <span class="empty-icon" aria-hidden="true">✳</span>
+      <strong>Your workspace is ready.</strong>
+      <p>Add your first record above. It will be saved in your local SQLite database.</p>
+    </div>
+  {% endif %}
+  <div class="crud-foot">
+    <span>Powered by SQLite · Stored locally in <code>instance/app.db</code></span>
+    <a href="/tasks">Open full task manager →</a>
+  </div>
+</section>
+
+<section class="section-label"><span>START BUILDING</span></section>
 <section class="grid">
   {{ card("Pages", "Drop an .html file into pages/ and it becomes a route.", "/docs") }}
   {{ card("Components", "Reusable Jinja macros live in components/.", "/docs") }}
   {{ card("Layouts", "Share structure with layouts/base.html.", "/docs") }}
-  {{ card("API", "Add routes in app.py, like /api/hello below.", "/api/hello") }}
-  {{ card("SQLite CRUD", "Try the built-in task manager: create, view, edit, and delete records.", "/tasks") }}
+  {{ card("API", "Explore the example JSON endpoint.", "/api/hello") }}
 </section>
 
 <section class="center">{{ api_status("/api/hello") }}</section>
