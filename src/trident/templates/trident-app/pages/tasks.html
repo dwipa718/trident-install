@@ -1,0 +1,35 @@
+{% extends "layouts/base.html" %}
+{% from "components/button.html" import button %}
+{% block title %}Tasks{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <h1>Tasks</h1>
+  <p class="lead">A small SQLite CRUD example.</p>
+  {{ button("Add task", url_for("create_task")) }}
+</section>
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+{% endwith %}
+<section class="card">
+  {% if tasks %}
+    <ul class="task-list">
+      {% for task in tasks %}
+        <li style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)">
+          <form method="post" action="{{ url_for('toggle_task', task_id=task.id) }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" aria-label="Toggle task completion">{{ "✓" if task.done else "○" }}</button>
+          </form>
+          <span style="flex:1;{{ 'text-decoration:line-through;color:var(--muted)' if task.done else '' }}">{{ task.title }}</span>
+          <a href="{{ url_for('edit_task', task_id=task.id) }}">Edit</a>
+          <form method="post" action="{{ url_for('delete_task', task_id=task.id) }}" onsubmit="return confirm('Delete this task?')">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            <button type="submit">Delete</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No tasks yet. Add your first task.</p>
+  {% endif %}
+</section>
+{% endblock %}
