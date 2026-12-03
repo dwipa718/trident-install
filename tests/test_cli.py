@@ -35,3 +35,30 @@ def test_force_refuses_current_directory(tmp_path, monkeypatch):
 def test_force_allows_child_directory(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     assert _is_unsafe_delete_target(tmp_path / "generated-app") is None
+
+
+
+def test_generate_crud_resource_writes_schema(tmp_path, monkeypatch):
+    from trident.cli import main
+
+    (tmp_path / "app.py").write_text("# generated app", encoding="utf-8")
+    (tmp_path / "core").mkdir()
+    (tmp_path / "core" / "crud.py").write_text("# engine", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+
+    assert main(["generate", "crud", "products", "--fields", "name:string,price:decimal"]) == 0
+    schema = (tmp_path / "resources" / "products.json").read_text(encoding="utf-8")
+    assert '"name"' in schema
+    assert '"decimal"' in schema
+
+
+def test_generate_crud_rejects_unsafe_fields(tmp_path, monkeypatch, capsys):
+    from trident.cli import main
+
+    (tmp_path / "app.py").write_text("# generated app", encoding="utf-8")
+    (tmp_path / "core").mkdir()
+    (tmp_path / "core" / "crud.py").write_text("# engine", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+
+    assert main(["generate", "crud", "products", "--fields", "name:string; DROP TABLE users"]) == 2
+    assert "invalid field" in capsys.readouterr().err
