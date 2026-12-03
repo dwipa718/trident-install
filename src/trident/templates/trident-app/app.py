@@ -1,5 +1,6 @@
 """File-based Flask app with a small, dependency-free SQLite CRUD example."""
 import hmac
+from contextlib import contextmanager
 import os
 import platform
 import re
@@ -23,23 +24,32 @@ DYNAMIC_SEGMENT_RE = re.compile(r"^\[([A-Za-z_][A-Za-z0-9_]*)\]$")
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("TRIDENT_SECRET_KEY") or "dev-only-change-me"
+app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax")
 app.jinja_loader = FileSystemLoader(str(BASE))
 _route_cache = None
 
 
+@contextmanager
 def get_db():
     INSTANCE.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DATABASE)
     conn.row_factory = sqlite3.Row
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS tasks (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            title TEXT NOT NULL,
-            done INTEGER NOT NULL DEFAULT 0,
-            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-        )
-    """)
-    return conn
+    try:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS tasks (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL,
+                done INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
 
 
 def csrf_token():
