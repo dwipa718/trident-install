@@ -1,0 +1,19 @@
+{% extends "layouts/base.html" %}
+{% from "components/button.html" import button %}
+{% block title %}{{ "Edit task" if task else "New task" }}{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <h1>{{ "Edit task" if task else "New task" }}</h1>
+  <form method="post" class="card" style="width:min(100%,560px);text-align:left">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <label for="title">Task title</label>
+    <input id="title" name="title" type="text" maxlength="200" required autofocus
+           value="{{ task.title if task else request.form.get('title', '') }}"
+           style="display:block;width:100%;margin:8px 0 16px;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--fg)">
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Save</button>
+      <a class="btn btn-secondary" href="{{ url_for('list_tasks') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
