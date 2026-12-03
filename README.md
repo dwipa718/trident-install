@@ -85,6 +85,20 @@ The `doctor` command prints Python, platform, Flask, and SQLite availability.
 
 SQLite data is stored in `instance/app.db`.
 
+## Generate your own CRUD resources
+
+From the root of a generated project, run:
+
+```bash
+trident generate crud products --fields name:string,price:decimal,description:text
+```
+
+Supported field types: `string`, `text`, `integer`, `decimal`, `boolean`, and `date`. Field names and resource names are validated before they are used in SQL. Generated resource definitions are stored as JSON in `resources/` and loaded when the app starts.
+
+Restart the application, then open `/manage/products/`. Trident creates the SQLite table on first access and provides create, list, search, edit, and delete screens. Generated resource links also appear on the welcome page.
+
+Schema changes are intentionally explicit: changing a resource definition does not automatically migrate an existing SQLite table. Back up your database and handle schema changes deliberately.
+
 ## Project structure
 
 ```text
