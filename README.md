@@ -1,46 +1,117 @@
-# trident-py
+# Trident
 
-A lightweight CLI scaffolder for Flask apps with file-based routing and a SQLite CRUD starter.
+**A lightweight, developer-first Flask application starter.**
+
+Trident helps you start small web applications quickly: file-based pages, reusable Jinja components, a SQLite CRUD example, and a clean command-line workflow. It uses Flask rather than trying to replace it.
+
+> Trident is currently in alpha. APIs and project conventions may change before 1.0.
+
+## Why Trident?
+
+- **Lightweight:** SQLite comes with Python; no database server or ORM is required.
+- **Simple:** one command creates a working Flask project.
+- **Familiar:** standard Flask, Jinja, Python, HTML, CSS, and JavaScript.
+- **Mobile-friendly workflow:** installation from a source archive does not require Git.
+- **Extendable:** keep the generated project and change anything you need.
+
+## Requirements
+
+- Python 3.10 or newer
+- pip
+- Internet access for installation
 
 ## Install
 
+### Recommended: install from the GitHub source archive
+
+This method works without the Git executable and is suitable for Pydroid 3:
+
 ```bash
-pip install .
+python -m pip install --upgrade pip setuptools wheel
+python -m pip install --no-cache-dir https://codeload.github.com/dwipa718/trident-install/zip/refs/heads/main
 ```
 
-## Create an app
+### Install from a local checkout
+
+```bash
+python -m pip install .
+```
+
+## Create your first app
 
 ```bash
 trident create trident-app my-app
 cd my-app
 python -m venv .venv
-# Activate the virtual environment, then:
-pip install -r requirements.txt
+```
+
+Activate the virtual environment, then install the app's dependencies:
+
+```bash
+# Linux / macOS
+source .venv/bin/activate
+
+# Windows
+.venv\\Scripts\\activate
+
+python -m pip install -r requirements.txt
 python app.py
 ```
 
 Open http://127.0.0.1:3000.
 
-## Included
+On Pydroid 3, you can skip creating a virtual environment if you prefer to use Pydroid's managed interpreter. Run the commands from the Pydroid terminal.
 
-- File-based pages: `pages/about.html` becomes `/about`.
-- Dynamic pages: `pages/blog/[slug].html` becomes `/blog/<slug>`.
-- Shared Jinja layouts and components.
-- A small SQLite-backed Tasks CRUD example at `/tasks` (list, create, edit, delete).
-- SQLite uses Python's standard library; no database server or ORM is needed.
-
-The database is created automatically in `instance/app.db`.
-
-## Configuration and safety
-
-Set `TRIDENT_SECRET_KEY` to a long, random value before deploying. The development fallback key is not suitable for production. The built-in Flask development server is for local development only; use a production WSGI server for deployment.
-
-The CRUD form uses a session-bound CSRF token and parameterized SQL queries. Extend the example to fit your own data model and authorization requirements.
-
-## Publish to PyPI
+## CLI
 
 ```bash
-pip install build twine
-python -m build
-twine upload dist/*
+trident --help
+trident --version
+trident list
+trident doctor
+trident create trident-app my-app
 ```
+
+The `doctor` command prints Python, platform, Flask, and SQLite availability.
+
+## What's in the starter?
+
+- File-based Jinja pages: `pages/about.html` becomes `/about`.
+- Dynamic page segments: `pages/blog/[slug].html` becomes `/blog/<slug>`.
+- Shared layouts and reusable Jinja macros.
+- A SQLite-backed task manager at `/tasks` with create, list, edit, complete, and delete operations.
+- Parameterized SQL, session-bound CSRF tokens, and automatic database initialization.
+- A small JSON endpoint at `/api/hello`.
+
+SQLite data is stored in `instance/app.db`.
+
+## Project structure
+
+```text
+my-app/
+├── app.py
+├── requirements.txt
+├── pages/
+├── layouts/
+├── components/
+├── static/
+└── instance/       # created automatically; local database
+```
+
+## Configuration and deployment
+
+Set a long, random `TRIDENT_SECRET_KEY` environment variable before deployment. The starter's development fallback key is not suitable for production. Set `debug=False` and run behind a production WSGI server when deploying; never expose Flask's development server to the public internet.
+
+The sample task manager is intentionally small. Add authentication and authorization before exposing private records to multiple users.
+
+## Development
+
+```bash
+python -m pip install -e ".[dev]"
+pytest
+ruff check .
+```
+
+## License
+
+No open-source license has been declared yet. Until a license is added, standard copyright applies; do not assume the project is available for unrestricted reuse.
