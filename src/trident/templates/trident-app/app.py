@@ -148,11 +148,19 @@ def hello():
     )
 
 
+def load_tasks():
+    with get_db() as db:
+        return db.execute("SELECT * FROM tasks ORDER BY id DESC").fetchall()
+
+
+def task_return_target():
+    target = request.form.get("next", "/tasks")
+    return target if target in ("/", "/tasks") else "/tasks"
+
+
 @app.get("/tasks")
 def list_tasks():
-    with get_db() as db:
-        tasks = db.execute("SELECT * FROM tasks ORDER BY id DESC").fetchall()
-    return render_template("pages/tasks.html", tasks=tasks)
+    return render_template("pages/tasks.html", tasks=load_tasks())
 
 
 @app.route("/tasks/new", methods=["GET", "POST"])
@@ -165,7 +173,7 @@ def create_task():
             with get_db() as db:
                 db.execute("INSERT INTO tasks (title) VALUES (?)", (title,))
             flash("Task created.", "success")
-            return redirect(url_for("list_tasks"))
+            return redirect(task_return_target())
     return render_template("pages/task_form.html", task=None)
 
 
@@ -182,7 +190,7 @@ def edit_task(task_id):
             else:
                 db.execute("UPDATE tasks SET title = ? WHERE id = ?", (title, task_id))
                 flash("Task updated.", "success")
-                return redirect(url_for("list_tasks"))
+                return redirect(task_return_target())
     return render_template("pages/task_form.html", task=task)
 
 
@@ -193,7 +201,23 @@ def toggle_task(task_id):
             "UPDATE tasks SET done = CASE done WHEN 0 THEN 1 ELSE 0 END WHERE id = ?",
             (task_id,),
         )
-    return redirect(url_for("list_tasks"))
+    return redirect(task_return_target())
+
+
+@app.post("/tasks/<int:task_id>/update")
+def update_task_inline(task_id):
+    title = request.form.get("title", "").strip()
+    if not title:
+        flash("A task title is required.", "error")
+    else:
+        with get_db() as db:
+            cursor = db.execute(
+                "UPDATE tasks SET title = ? WHERE id = ?", (title, task_id)
+            )
+        if cursor.rowcount == 0:
+            abort(404)
+        flash("Task updated.", "success")
+    return redirect(task_return_target())
 
 
 @app.post("/tasks/<int:task_id>/delete")
@@ -201,7 +225,7 @@ def delete_task(task_id):
     with get_db() as db:
         db.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
     flash("Task deleted.", "success")
-    return redirect(url_for("list_tasks"))
+    return redirect(task_return_target())
 
 
 @app.route("/", defaults={"path": ""})
@@ -210,6 +234,8 @@ def serve_page(path):
     template, params = match_page(path)
     if template is None:
         abort(404)
+    if path == "":
+        params["tasks"] = load_tasks()
     return render_template(template, **params)
 
 
