@@ -1,54 +1,41 @@
 # trident-py
 
-CLI scaffolder for file-based routing Flask apps (`trident-app`).
+A lightweight CLI scaffolder for Flask apps with file-based routing and a SQLite CRUD starter.
 
 ## Install
-
-From local source:
 
 ```bash
 pip install .
 ```
 
-Or once published to PyPI:
-
-```bash
-pip install -U trident-py
-```
-
-## Create a new app
+## Create an app
 
 ```bash
 trident create trident-app my-app
+cd my-app
+python -m venv .venv
+# Activate the virtual environment, then:
+pip install -r requirements.txt
+python app.py
 ```
 
-You can also run it via `python -m` or the shorthand command:
+Open http://127.0.0.1:3000.
 
-```bash
-python -m trident create trident-app my-app
-# or
-create-trident-app my-app
-```
+## Included
 
-Zero-install (npx-style) with `uv`:
+- File-based pages: `pages/about.html` becomes `/about`.
+- Dynamic pages: `pages/blog/[slug].html` becomes `/blog/<slug>`.
+- Shared Jinja layouts and components.
+- A small SQLite-backed Tasks CRUD example at `/tasks` (list, create, edit, delete).
+- SQLite uses Python's standard library; no database server or ORM is needed.
 
-```bash
-uvx --from trident-py trident create trident-app my-app
-```
+The database is created automatically in `instance/app.db`.
 
-List templates, or overwrite an existing app directory:
+## Configuration and safety
 
-```bash
-trident list
-trident create trident-app my-app --force   # refuses cwd, its parents, $HOME and /
-```
+Set `TRIDENT_SECRET_KEY` to a long, random value before deploying. The development fallback key is not suitable for production. The built-in Flask development server is for local development only; use a production WSGI server for deployment.
 
-## What you get
-
-- `pages/*.html` become routes: `pages/about.html` -> `/about`, `pages/blog/index.html` -> `/blog`
-- Dynamic segments: `pages/blog/[slug].html` -> `/blog/<slug>` (`slug` is passed to the template)
-- Files or folders starting with `_` are not routed
-- New pages are picked up live in debug mode; routes are cached otherwise
+The CRUD form uses a session-bound CSRF token and parameterized SQL queries. Extend the example to fit your own data model and authorization requirements.
 
 ## Publish to PyPI
 
