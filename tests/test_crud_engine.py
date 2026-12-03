@@ -105,7 +105,7 @@ def test_generated_resource_full_crud_flow(crud_client):
 
 
 def test_resource_search(crud_client):
-    crud_client.get("/manage/products/")
+    crud_client.get("/manage/products/new")
     with crud_client.session_transaction() as state:
         token = state["_csrf_token"]
     crud_client.post(
