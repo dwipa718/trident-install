@@ -167,6 +167,36 @@ def generate_crud_resource(resource_name: str, fields_spec: str) -> int:
     return 0
 
 
+def upgrade_trident() -> int:
+    """Upgrade the Trident CLI in the Python environment running it."""
+    source = (
+        "https://codeload.github.com/dwipa718/trident-install/zip/refs/heads/"
+        "feature/professional-lightweight-core"
+    )
+    command = [
+        sys.executable,
+        "-m",
+        "pip",
+        "install",
+        "--upgrade",
+        "--force-reinstall",
+        "--no-cache-dir",
+        "--no-deps",
+        source,
+    ]
+    print(f"Upgrading Trident {__version__} using {sys.executable}...")
+    try:
+        result = __import__("subprocess").run(command, check=False)
+    except OSError as exc:
+        print(f"Error: could not start pip: {exc}", file=sys.stderr)
+        return 1
+    if result.returncode != 0:
+        print("Error: Trident upgrade failed. See the pip output above.", file=sys.stderr)
+        return result.returncode
+    print("Trident upgrade completed. Restart the terminal if the command is not refreshed.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="trident",
@@ -188,6 +218,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     subparsers.add_parser("list", help="List available starter templates")
     subparsers.add_parser("doctor", help="Check the local Python environment")
+    subparsers.add_parser("upgrade", aliases=["update"], help="Upgrade Trident in this Python environment")
 
     return parser
 
@@ -204,6 +235,8 @@ def main(argv: list[str] | None = None) -> int:
         for name in _available_templates():
             print(name)
         return 0
+    if args.command in {"upgrade", "update"}:
+        return upgrade_trident()
     if args.command == "doctor":
         import importlib.util
         import platform
