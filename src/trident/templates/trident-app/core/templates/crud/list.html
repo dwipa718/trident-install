@@ -1,0 +1,41 @@
+{% extends "layouts/base.html" %}
+{% block title %}{{ resource.label }}{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <span class="eyebrow">TRIDENT RESOURCE</span>
+  <h1>{{ resource.label }}</h1>
+  <p class="lead">Manage your {{ resource.label|lower }} records.</p>
+  <div class="actions"><a class="btn btn-primary" href="{{ url_for('trident_crud.create', resource_name=resource_name) }}">Create {{ resource.label|lower }}</a></div>
+</section>
+<section class="card resource-panel">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}<p class="notice notice-{{ category }}" role="status">{{ message }}</p>{% endfor %}
+  {% endwith %}
+  <form method="get" class="resource-search">
+    <input type="search" name="q" value="{{ query }}" placeholder="Search records..." aria-label="Search records">
+    <button class="btn btn-secondary" type="submit">Search</button>
+  </form>
+  {% if records %}
+    <div class="table-wrap"><table class="resource-table">
+      <thead><tr><th>#</th>{% for field in resource.fields %}<th>{{ field.label }}</th>{% endfor %}<th>Actions</th></tr></thead>
+      <tbody>{% for record in records %}
+        <tr><td>{{ record.id }}</td>
+          {% for field in resource.fields %}
+            <td>{% if field.type == "boolean" %}{{ "Yes" if record[field.name] else "No" }}{% else %}{{ record[field.name] if record[field.name] is not none else "—" }}{% endif %}</td>
+          {% endfor %}
+          <td class="resource-actions">
+            <a href="{{ url_for('trident_crud.edit', resource_name=resource_name, record_id=record.id) }}">Edit</a>
+            <form method="post" action="{{ url_for('trident_crud.delete', resource_name=resource_name, record_id=record.id) }}" onsubmit="return confirm('Delete this record?')">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+              <button class="text-action danger" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}</tbody>
+    </table></div>
+  {% else %}
+    <div class="empty-state"><strong>No records found.</strong><p>Create a record or adjust your search.</p></div>
+  {% endif %}
+  <p class="crud-foot">Showing up to 200 records · SQLite</p>
+</section>
+{% endblock %}
