@@ -84,6 +84,19 @@
   </div>
 </section>
 
+{% if crud_resources %}
+<section class="welcome-crud resource-shortcuts">
+  <div class="crud-heading"><div><span class="eyebrow">YOUR RESOURCES</span><h2>Manage your data</h2><p>Generated CRUD resources are ready to use.</p></div></div>
+  <div class="grid">
+    {% for resource_name, resource in crud_resources.items() %}
+      <a class="card" href="{{ url_for('trident_crud.index', resource_name=resource_name) }}">
+        <h3>{{ resource.label }}</h3><p>Open {{ resource.label|lower }} manager →</p>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
 <section class="section-label"><span>START BUILDING</span></section>
 <section class="grid">
   {{ card("Pages", "Drop an .html file into pages/ and it becomes a route.", "/docs") }}
