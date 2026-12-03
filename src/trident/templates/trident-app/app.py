@@ -154,7 +154,7 @@ def inject_globals():
         for route in get_routes()
         if not route["is_dynamic"] and route["url"].count("/") <= 1
     ]
-    return {"nav_links": top_level, "app_name": APP_NAME}
+    return {"nav_links": top_level, "app_name": APP_NAME, "crud_resources": CRUD_RESOURCES}
 
 
 @app.get("/api/hello")
