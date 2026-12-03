@@ -75,9 +75,7 @@ def test_upgrade_uses_current_python_and_reinstalls_source(monkeypatch, capsys):
         return SimpleNamespace(returncode=0)
 
     monkeypatch.setattr(cli, "__version__", "0.2.0")
-    monkeypatch.setattr("trident.cli.__import__", __import__, raising=False)
-    import subprocess
-    monkeypatch.setattr(subprocess, "run", fake_run)
+    monkeypatch.setattr(cli.subprocess, "run", fake_run)
 
     assert main(["upgrade"]) == 0
     command, check = calls[0]
