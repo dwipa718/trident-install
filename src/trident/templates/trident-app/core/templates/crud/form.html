@@ -1,0 +1,37 @@
+{% extends "layouts/base.html" %}
+{% block title %}{{ "Edit" if record else "Create" }} {{ resource.label }}{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <span class="eyebrow">TRIDENT RESOURCE</span>
+  <h1>{{ "Edit" if record else "Create" }} {{ resource.label|lower }}</h1>
+</section>
+<section class="card resource-form-card">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}<p class="notice notice-{{ category }}" role="status">{{ message }}</p>{% endfor %}
+  {% endwith %}
+  <form method="post" class="resource-form">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    {% for field in resource.fields %}
+      <label for="field-{{ field.name }}">{{ field.label }}{% if field.required %} <span aria-hidden="true">*</span>{% endif %}</label>
+      {% if field.type == "text" %}
+        <textarea id="field-{{ field.name }}" name="{{ field.name }}" rows="4" {% if field.required %}required{% endif %}>{{ values.get(field.name, "") if values else "" }}</textarea>
+      {% elif field.type == "boolean" %}
+        <select id="field-{{ field.name }}" name="{{ field.name }}">
+          <option value="0" {% if values and not values.get(field.name) %}selected{% endif %}>No</option>
+          <option value="1" {% if values and values.get(field.name) %}selected{% endif %}>Yes</option>
+        </select>
+      {% else %}
+        <input id="field-{{ field.name }}" name="{{ field.name }}"
+          type="{{ 'number' if field.type in ('integer', 'decimal') else ('date' if field.type == 'date' else 'text') }}"
+          {% if field.type == "decimal" %}step="any"{% elif field.type == "integer" %}step="1"{% endif %}
+          value="{{ values.get(field.name, '') if values else '' }}"
+          {% if field.required %}required{% endif %}>
+      {% endif %}
+    {% endfor %}
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Save record</button>
+      <a class="btn btn-secondary" href="{{ url_for('trident_crud.index', resource_name=resource_name) }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
