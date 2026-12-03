@@ -26,8 +26,12 @@ def validate_resources(resources):
     """Validate resource metadata before using it in SQL or route generation."""
     clean = {}
     for resource_name, definition in resources.items():
-        if not IDENTIFIER.fullmatch(resource_name):
-            raise ValueError(f"Invalid resource name: {resource_name!r}")
+        if (
+            not IDENTIFIER.fullmatch(resource_name)
+            or resource_name.startswith("sqlite_")
+            or resource_name in {"tasks", "users"}
+        ):
+            raise ValueError(f"Invalid or reserved resource name: {resource_name!r}")
         fields = definition.get("fields", [])
         if not isinstance(fields, list) or not fields:
             raise ValueError(f"Resource {resource_name!r} must define at least one field")
@@ -110,6 +114,8 @@ def create_crud_blueprint(database_path: Path, resources: dict):
                 elif kind == "decimal":
                     values[name] = float(raw)
                 elif kind == "boolean":
+                    if raw.lower() not in ("0", "1", "true", "false", "yes", "no", "on", "off"):
+                        raise ValueError
                     values[name] = 1 if raw.lower() in ("1", "true", "yes", "on") else 0
                 else:
                     values[name] = raw
