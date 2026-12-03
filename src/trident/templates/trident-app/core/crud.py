@@ -163,28 +163,32 @@ def create_crud_blueprint(database_path: Path, resources: dict):
     def edit(resource_name, record_id):
         definition = get_resource(resource_name)
         with connection() as db:
-            record = db.execute(
+            found = db.execute(
                 f'SELECT * FROM "{resource_name}" WHERE id = ?', (record_id,)
             ).fetchone()
-            if record is None:
-                abort(404)
-            if request.method == "POST":
-                values, errors = clean_values(definition)
-                if errors:
-                    for error in errors:
-                        flash(error, "error")
-                else:
-                    assignments = ", ".join(f'"{name}" = ?' for name in values)
-                    with connection() as write_db:
-                        write_db.execute(
-                            f'UPDATE "{resource_name}" SET {assignments} WHERE id = ?',
-                            [*values.values(), record_id],
-                        )
-                    flash(f'{definition["label"]} record updated.', "success")
-                    return redirect(url_for("trident_crud.index", resource_name=resource_name))
+        if found is None:
+            abort(404)
+        record = dict(found)
+        if request.method == "POST":
+            values, errors = clean_values(definition)
+            if errors:
+                for error in errors:
+                    flash(error, "error")
+                form_values = request.form
+            else:
+                assignments = ", ".join(f'"{name}" = ?' for name in values)
+                with connection() as db:
+                    db.execute(
+                        f'UPDATE "{resource_name}" SET {assignments} WHERE id = ?',
+                        [*values.values(), record_id],
+                    )
+                flash(f'{definition["label"]} record updated.', "success")
+                return redirect(url_for("trident_crud.index", resource_name=resource_name))
+        else:
+            form_values = record
         return render_template(
             "crud/form.html", resource=definition, resource_name=resource_name,
-            record=record, values=request.form if request.method == "POST" else dict(record),
+            record=record, values=form_values,
         )
 
     @blueprint.post("/<resource_name>/<int:record_id>/delete")
