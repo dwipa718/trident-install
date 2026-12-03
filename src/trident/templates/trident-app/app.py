@@ -1,5 +1,6 @@
 """File-based Flask app with a small, dependency-free SQLite CRUD example."""
 import hmac
+import json
 from contextlib import contextmanager
 import os
 import platform
@@ -15,11 +16,14 @@ from flask import (
 )
 from jinja2 import FileSystemLoader
 
+from core.crud import create_crud_blueprint
+
 APP_NAME = "My App"
 BASE = Path(__file__).parent
 PAGES = BASE / "pages"
 INSTANCE = BASE / "instance"
 DATABASE = INSTANCE / "app.db"
+RESOURCE_DIR = BASE / "resources"
 DYNAMIC_SEGMENT_RE = re.compile(r"^\[([A-Za-z_][A-Za-z0-9_]*)\]$")
 
 app = Flask(__name__)
@@ -27,6 +31,20 @@ app.secret_key = os.environ.get("TRIDENT_SECRET_KEY") or "dev-only-change-me"
 app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax")
 app.jinja_loader = FileSystemLoader(str(BASE))
 _route_cache = None
+
+
+def load_crud_resources():
+    resources = {}
+    if RESOURCE_DIR.exists():
+        for config_path in sorted(RESOURCE_DIR.glob("*.json")):
+            with config_path.open(encoding="utf-8") as config_file:
+                resources[config_path.stem] = json.load(config_file)
+    return resources
+
+
+CRUD_RESOURCES = load_crud_resources()
+if CRUD_RESOURCES:
+    app.register_blueprint(create_crud_blueprint(DATABASE, CRUD_RESOURCES), url_prefix="/manage")
 
 
 @contextmanager
@@ -67,7 +85,7 @@ def inject_csrf_token():
 
 @app.before_request
 def protect_task_posts():
-    if request.method == "POST" and request.path.startswith("/tasks"):
+    if request.method == "POST" and (request.path.startswith("/tasks") or request.path.startswith("/manage/")):
         expected = session.get("_csrf_token", "")
         supplied = request.form.get("_csrf_token", "")
         if not expected or not hmac.compare_digest(expected, supplied):
