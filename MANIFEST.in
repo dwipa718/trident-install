@@ -1,0 +1,2 @@
+graft src/trident/templates
+global-exclude __pycache__ *.py[cod]
