@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import sys
 from importlib import resources
@@ -114,6 +115,51 @@ def scaffold(template_name: str, app_name: str, force: bool = False) -> int:
     print("    python -m pip install -r requirements.txt")
     print("    python app.py")
     print("\n  Open http://127.0.0.1:3000\n")
+    return 0
+
+
+
+FIELD_TYPES = {"string", "text", "integer", "decimal", "boolean", "date"}
+
+
+def generate_crud_resource(resource_name: str, fields_spec: str) -> int:
+    """Write a declarative resource file into the current Trident project."""
+    if not re.fullmatch(r"[a-z][a-z0-9_]{0,47}", resource_name):
+        print("Error: resource name must start with a lowercase letter and contain only lowercase letters, digits, or underscores.", file=sys.stderr)
+        return 2
+    project = Path.cwd()
+    if not (project / "app.py").is_file() or not (project / "core" / "crud.py").is_file():
+        print("Error: run this command from the root of a Trident-generated project.", file=sys.stderr)
+        return 2
+    fields = []
+    seen = set()
+    for item in fields_spec.split(","):
+        try:
+            name, kind = item.strip().split(":", 1)
+        except ValueError:
+            print(f"Error: invalid field '{item}'. Use name:type.", file=sys.stderr)
+            return 2
+        if not re.fullmatch(r"[a-z][a-z0-9_]{0,47}", name) or name == "id" or name in seen:
+            print(f"Error: invalid or duplicate field name '{name}'.", file=sys.stderr)
+            return 2
+        if kind not in FIELD_TYPES:
+            print(f"Error: unsupported type '{kind}'. Choose from {', '.join(sorted(FIELD_TYPES))}.", file=sys.stderr)
+            return 2
+        seen.add(name)
+        fields.append({"name": name, "type": kind, "label": name.replace("_", " ").title(), "required": True})
+    if not fields:
+        print("Error: provide at least one field.", file=sys.stderr)
+        return 2
+    resource_dir = project / "resources"
+    resource_dir.mkdir(exist_ok=True)
+    destination = resource_dir / f"{resource_name}.json"
+    if destination.exists():
+        print(f"Error: resource '{resource_name}' already exists.", file=sys.stderr)
+        return 2
+    payload = {"label": resource_name.replace("_", " ").title(), "fields": fields}
+    destination.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    print(f"Created resource '{resource_name}' at {destination}")
+    print(f"After restarting your app, manage it at /manage/{resource_name}/")
     return 0
 
 
