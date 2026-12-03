@@ -4,8 +4,11 @@ The engine deliberately uses only Flask and Python's standard library.
 """
 from __future__ import annotations
 
+import math
 import re
 import sqlite3
+from datetime import date
+from pathlib import Path
 from contextlib import contextmanager
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
@@ -111,11 +114,17 @@ def create_crud_blueprint(database_path: Path, resources: dict):
                 if kind == "integer":
                     values[name] = int(raw)
                 elif kind == "decimal":
-                    values[name] = float(raw)
+                    number = float(raw)
+                    if not math.isfinite(number):
+                        raise ValueError
+                    values[name] = number
                 elif kind == "boolean":
                     if raw.lower() not in ("0", "1", "true", "false", "yes", "no", "on", "off"):
                         raise ValueError
                     values[name] = 1 if raw.lower() in ("1", "true", "yes", "on") else 0
+                elif kind == "date":
+                    date.fromisoformat(raw)
+                    values[name] = raw
                 else:
                     values[name] = raw
             except ValueError:
