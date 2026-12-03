@@ -1,44 +1,78 @@
-"""app.py: file-based routing for Flask, in the spirit of Next.js.
-
-Every .html file under pages/ becomes a route automatically:
-    pages/index.html        ->  /
-    pages/about.html        ->  /about
-    pages/blog/index.html   ->  /blog
-    pages/blog/[slug].html  ->  /blog/<slug>  (passes `slug` to template)
-Files or folders starting with "_" and 404.html are not routed.
-"""
+"""File-based Flask app with a small, dependency-free SQLite CRUD example."""
+import hmac
+import os
 import platform
 import re
+import secrets
+import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
-from flask import Flask, abort, jsonify, render_template
+from flask import (
+    Flask, abort, flash, jsonify, redirect, render_template, request,
+    session, url_for,
+)
 from jinja2 import FileSystemLoader
 
 APP_NAME = "My App"
 BASE = Path(__file__).parent
 PAGES = BASE / "pages"
+INSTANCE = BASE / "instance"
+DATABASE = INSTANCE / "app.db"
 DYNAMIC_SEGMENT_RE = re.compile(r"^\[([A-Za-z_][A-Za-z0-9_]*)\]$")
 
 app = Flask(__name__)
-# Templates are addressed from the project root: "pages/...", "layouts/...", "components/..."
+app.secret_key = os.environ.get("TRIDENT_SECRET_KEY") or "dev-only-change-me"
 app.jinja_loader = FileSystemLoader(str(BASE))
-
 _route_cache = None
 
 
+def get_db():
+    INSTANCE.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(DATABASE)
+    conn.row_factory = sqlite3.Row
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS tasks (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title TEXT NOT NULL,
+            done INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+    return conn
+
+
+def csrf_token():
+    token = session.get("_csrf_token")
+    if token is None:
+        token = secrets.token_urlsafe(32)
+        session["_csrf_token"] = token
+    return token
+
+
+@app.context_processor
+def inject_csrf_token():
+    return {"csrf_token": csrf_token}
+
+
+@app.before_request
+def protect_task_posts():
+    if request.method == "POST" and request.path.startswith("/tasks"):
+        expected = session.get("_csrf_token", "")
+        supplied = request.form.get("_csrf_token", "")
+        if not expected or not hmac.compare_digest(expected, supplied):
+            abort(400, description="Invalid or missing CSRF token")
+
+
 def discover_pages():
-    """Return a list of route dicts for every routable page under pages/."""
     routes = []
     for f in sorted(PAGES.rglob("*.html")):
         rel = f.relative_to(PAGES).with_suffix("")
         if any(part.startswith("_") for part in rel.parts) or rel.name == "404":
             continue
-
         parts = list(rel.parts)
         if parts[-1] == "index":
             parts.pop()
-
         segments = []
         is_dynamic = False
         for part in parts:
@@ -48,50 +82,38 @@ def discover_pages():
                 segments.append(("param", match.group(1)))
             else:
                 segments.append(("static", part))
-
         url = "/" + "/".join(
-            f"<{val}>" if kind == "param" else val for kind, val in segments
+            f"<{value}>" if kind == "param" else value
+            for kind, value in segments
         )
         label = parts[-1].replace("-", " ").title() if parts else "Home"
-        routes.append(
-            {
-                "url": url,
-                "template": f.relative_to(BASE).as_posix(),
-                "label": label,
-                "segments": segments,
-                "is_dynamic": is_dynamic,
-            }
-        )
-
-    # Static routes match before dynamic routes; deeper static specificity wins.
-    routes.sort(key=lambda r: (r["is_dynamic"], len(r["segments"]), r["url"]))
+        routes.append({
+            "url": url, "template": f.relative_to(BASE).as_posix(),
+            "label": label, "segments": segments, "is_dynamic": is_dynamic,
+        })
+    routes.sort(key=lambda route: (route["is_dynamic"], -len(route["segments"]), route["url"]))
     return routes
 
 
 def get_routes():
-    """Return cached routes in production; rescan pages/ automatically in debug mode."""
     global _route_cache
     if app.debug or _route_cache is None:
         _route_cache = discover_pages()
     return _route_cache
 
 
-def match_page(req_path: str):
-    """Match a request path against discovered pages, returning (template, params)."""
-    req_parts = [p for p in req_path.strip("/").split("/") if p]
+def match_page(req_path):
+    req_parts = [part for part in req_path.strip("/").split("/") if part]
     for route in get_routes():
-        segments = route["segments"]
-        if len(segments) != len(req_parts):
+        if len(route["segments"]) != len(req_parts):
             continue
-        params = {}
-        matched = True
-        for (kind, val), req_part in zip(segments, req_parts):
-            if kind == "static":
-                if val != req_part:
-                    matched = False
-                    break
-            else:
-                params[val] = req_part
+        params, matched = {}, True
+        for (kind, value), req_part in zip(route["segments"], req_parts):
+            if kind == "static" and value != req_part:
+                matched = False
+                break
+            if kind == "param":
+                params[value] = req_part
         if matched:
             return route["template"], params
     return None, {}
@@ -100,9 +122,9 @@ def match_page(req_path: str):
 @app.context_processor
 def inject_globals():
     top_level = [
-        {"url": r["url"], "label": r["label"]}
-        for r in get_routes()
-        if not r["is_dynamic"] and r["url"].count("/") <= 1
+        {"url": route["url"], "label": route["label"]}
+        for route in get_routes()
+        if not route["is_dynamic"] and route["url"].count("/") <= 1
     ]
     return {"nav_links": top_level, "app_name": APP_NAME}
 
@@ -114,6 +136,62 @@ def hello():
         python=platform.python_version(),
         time=datetime.now(timezone.utc).strftime("%H:%M:%S UTC"),
     )
+
+
+@app.get("/tasks")
+def list_tasks():
+    with get_db() as db:
+        tasks = db.execute("SELECT * FROM tasks ORDER BY id DESC").fetchall()
+    return render_template("pages/tasks.html", tasks=tasks)
+
+
+@app.route("/tasks/new", methods=["GET", "POST"])
+def create_task():
+    if request.method == "POST":
+        title = request.form.get("title", "").strip()
+        if not title:
+            flash("A task title is required.", "error")
+        else:
+            with get_db() as db:
+                db.execute("INSERT INTO tasks (title) VALUES (?)", (title,))
+            flash("Task created.", "success")
+            return redirect(url_for("list_tasks"))
+    return render_template("pages/task_form.html", task=None)
+
+
+@app.route("/tasks/<int:task_id>/edit", methods=["GET", "POST"])
+def edit_task(task_id):
+    with get_db() as db:
+        task = db.execute("SELECT * FROM tasks WHERE id = ?", (task_id,)).fetchone()
+        if task is None:
+            abort(404)
+        if request.method == "POST":
+            title = request.form.get("title", "").strip()
+            if not title:
+                flash("A task title is required.", "error")
+            else:
+                db.execute("UPDATE tasks SET title = ? WHERE id = ?", (title, task_id))
+                flash("Task updated.", "success")
+                return redirect(url_for("list_tasks"))
+    return render_template("pages/task_form.html", task=task)
+
+
+@app.post("/tasks/<int:task_id>/toggle")
+def toggle_task(task_id):
+    with get_db() as db:
+        db.execute(
+            "UPDATE tasks SET done = CASE done WHEN 0 THEN 1 ELSE 0 END WHERE id = ?",
+            (task_id,),
+        )
+    return redirect(url_for("list_tasks"))
+
+
+@app.post("/tasks/<int:task_id>/delete")
+def delete_task(task_id):
+    with get_db() as db:
+        db.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
+    flash("Task deleted.", "success")
+    return redirect(url_for("list_tasks"))
 
 
 @app.route("/", defaults={"path": ""})
