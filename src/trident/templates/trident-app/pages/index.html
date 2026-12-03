@@ -1,0 +1,28 @@
+{% extends "layouts/base.html" %}
+{% from "components/logo.html" import logo %}
+{% from "components/code.html" import code %}
+{% from "components/card.html" import card %}
+{% from "components/button.html" import button %}
+{% from "components/api_status.html" import api_status %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="glow" aria-hidden="true"></div>
+  {{ logo(72) }}
+  <h1>Welcome to {{ app_name }}</h1>
+  <p class="lead">Get started by editing {{ code("pages/index.html") }}</p>
+  <div class="actions">
+    {{ button("Read the docs", "/docs") }}
+    {{ button("About", "/about", "secondary") }}
+  </div>
+</section>
+
+<section class="grid">
+  {{ card("Pages", "Drop an .html file into pages/ and it becomes a route.", "/docs") }}
+  {{ card("Components", "Reusable Jinja macros live in components/.", "/docs") }}
+  {{ card("Layouts", "Share structure with layouts/base.html.", "/docs") }}
+  {{ card("API", "Add routes in app.py, like /api/hello below.", "/api/hello") }}
+</section>
+
+<section class="center">{{ api_status("/api/hello") }}</section>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "layouts/base.html" %}
+{% from "components/button.html" import button %}
+{% block title %}About{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <h1>About</h1>
+  <p class="lead">This page is <code>pages/about.html</code>. It reuses the same layout and components as every other page.</p>
+  {{ button("Back home", "/", "secondary") }}
+</section>
+{% endblock %}

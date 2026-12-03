@@ -1,0 +1,10 @@
+{% extends "layouts/base.html" %}
+{% from "components/button.html" import button %}
+{% block title %}Not found{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <h1>404</h1>
+  <p class="lead">This page could not be found. Add a file to <code>pages/</code> to create it.</p>
+  {{ button("Go home", "/") }}
+</section>
+{% endblock %}

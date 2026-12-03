@@ -1,0 +1,10 @@
+{% from "components/logo.html" import logo %}
+{% macro navbar(links, name) %}
+<header class="navbar">
+  <a class="brand" href="/">{{ logo(24) }}<span>{{ name }}</span></a>
+  <nav>
+    {% for l in links if l.url != "/" %}<a href="{{ l.url }}">{{ l.label }}</a>{% endfor %}
+    <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme">&#9680;</button>
+  </nav>
+</header>
+{% endmacro %}

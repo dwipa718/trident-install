@@ -1,0 +1,6 @@
+{% macro api_status(endpoint="/api/hello") %}
+<div class="widget" data-api-status="{{ endpoint }}">
+  <button class="btn btn-secondary" type="button">Ping {{ endpoint }}</button>
+  <pre class="widget-out" aria-live="polite">Not called yet.</pre>
+</div>
+{% endmacro %}

@@ -1,0 +1,6 @@
+{% macro card(title, text, href="#") %}
+<a class="card" href="{{ href }}">
+  <h3>{{ title }} <span class="arrow" aria-hidden="true">&rarr;</span></h3>
+  <p>{{ text }}</p>
+</a>
+{% endmacro %}

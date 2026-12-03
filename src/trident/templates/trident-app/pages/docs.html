@@ -1,0 +1,16 @@
+{% extends "layouts/base.html" %}
+{% from "components/code.html" import code %}
+{% block title %}Docs{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <h1>Docs</h1>
+  <p class="lead">Project structure</p>
+  <pre class="tree">my-flask-app/
+├── app.py            routes and file-based page discovery
+├── pages/            one file = one URL
+├── layouts/          shared page shells
+├── components/       reusable macros and widgets
+└── static/           css, js, images</pre>
+  <p>Add a page: {{ code("pages/pricing.html") }} appears at {{ code("/pricing") }}.</p>
+</section>
+{% endblock %}
