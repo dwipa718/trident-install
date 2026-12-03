@@ -24,18 +24,64 @@ Trident helps you start small web applications quickly: file-based pages, reusab
 
 ### Recommended: install from the GitHub source archive
 
-This method works without the Git executable and is suitable for Pydroid 3:
+Trident can be installed directly from GitHub without installing Git. This is the recommended method for Pydroid 3 and other environments where the Git executable may not be available.
+
+**Install the latest development branch:**
 
 ```bash
 python -m pip install --upgrade pip setuptools wheel
-python -m pip install --no-cache-dir https://codeload.github.com/dwipa718/trident-install/zip/refs/heads/main
+python -m pip install --no-cache-dir https://codeload.github.com/dwipa718/trident-install/zip/refs/heads/feature/professional-lightweight-core
+```
+
+The command above installs the current development branch. It is not a stable release. Once a stable release is published, its installation command and version will be documented separately.
+
+### Update an existing installation
+
+Run this command in the same Python environment where Trident is installed:
+
+```bash
+python -m pip install --upgrade --no-cache-dir https://codeload.github.com/dwipa718/trident-install/zip/refs/heads/feature/professional-lightweight-core
+```
+
+Using `python -m pip` helps ensure that pip updates the package for the selected Python interpreter. In Pydroid 3, run the command in the Pydroid terminal.
+
+### Verify the installation
+
+```bash
+trident --version
+trident doctor
+trident --help
 ```
 
 ### Install from a local checkout
 
+If you have downloaded or cloned the repository:
+
 ```bash
 python -m pip install .
 ```
+
+### Pydroid 3 quick start
+
+1. Open Pydroid 3 and its Terminal.
+2. Install Trident using the GitHub source archive command above.
+3. Create a project:
+
+   ```bash
+   trident create trident-app my-app
+   cd my-app
+   ```
+
+4. Install the generated app's dependencies and start it:
+
+   ```bash
+   python -m pip install -r requirements.txt
+   python app.py
+   ```
+
+5. Open `http://127.0.0.1:3000` in the browser on your device.
+
+You can use Pydroid's managed Python interpreter without creating a virtual environment. If a command is not found after installation, close and reopen the terminal, then verify that the Trident package was installed into the same interpreter used by the terminal.
 
 ## Create your first app
 
