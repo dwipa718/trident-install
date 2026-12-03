@@ -27,3 +27,17 @@ Set `TRIDENT_SECRET_KEY` to a long, random value before deploying. The developme
 ## Android / Pydroid 3
 
 Run the commands in Pydroid's terminal. A virtual environment is optional if you use Pydroid's own interpreter.
+
+## Generate another CRUD resource
+
+From this project directory:
+
+```bash
+trident generate crud products --fields name:string,price:decimal,description:text
+```
+
+Restart the Flask app, then visit `/manage/products/`. The resource will also appear on the welcome page.
+
+Supported types: `string`, `text`, `integer`, `decimal`, `boolean`, and `date`. Resource definitions live in `resources/*.json`. Trident creates each SQLite table when its management page is first opened.
+
+Changing a resource's fields later does not automatically migrate an existing database table. Back up your database and manage schema changes explicitly.
