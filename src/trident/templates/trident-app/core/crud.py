@@ -78,7 +78,7 @@ def create_crud_blueprint(database_path: Path, resources: dict):
         columns = []
         for field in definition["fields"]:
             sql_type = FIELD_TYPES[field["type"]]
-            nullable = "" if field["required"] else ""
+            nullable = " NOT NULL" if field["required"] else ""
             columns.append(f'"{field["name"]}" {sql_type}{nullable}')
         statement = (
             f'CREATE TABLE IF NOT EXISTS "{resource_name}" '
@@ -184,7 +184,7 @@ def create_crud_blueprint(database_path: Path, resources: dict):
                     return redirect(url_for("trident_crud.index", resource_name=resource_name))
         return render_template(
             "crud/form.html", resource=definition, resource_name=resource_name,
-            record=record, values=request.form if request.method == "POST" else record,
+            record=record, values=request.form if request.method == "POST" else dict(record),
         )
 
     @blueprint.post("/<resource_name>/<int:record_id>/delete")
