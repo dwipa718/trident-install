@@ -37,19 +37,26 @@ The command above installs the current development branch. It is not a stable re
 
 ### Update an existing installation
 
-Run this command in the same Python environment where Trident is installed:
+Once Trident is installed, update it directly from the same Python environment:
 
 ```bash
-python -m pip install --upgrade --no-cache-dir https://codeload.github.com/dwipa718/trident-install/zip/refs/heads/feature/professional-lightweight-core
+trident upgrade
 ```
 
-Using `python -m pip` helps ensure that pip updates the package for the selected Python interpreter. In Pydroid 3, run the command in the Pydroid terminal.
+The shorter alias also works:
+
+```bash
+trident update
+```
+
+These commands reinstall the latest code from the development branch using the Python interpreter that runs Trident. They update the Trident CLI package only; they do not modify files inside projects you have already generated. In Pydroid 3, run the command in the Pydroid terminal. If the command is not refreshed after upgrading, restart the terminal.
 
 ### Verify the installation
 
 ```bash
 trident --version
 trident doctor
+trident upgrade
 trident --help
 ```
 
@@ -115,6 +122,7 @@ trident --help
 trident --version
 trident list
 trident doctor
+trident upgrade
 trident create trident-app my-app
 ```
 
