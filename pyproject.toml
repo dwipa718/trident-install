@@ -1,18 +1,41 @@
 [build-system]
-requires = ["setuptools>=68.0"]
+requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "trident-py"
-version = "0.1.0"
-description = "CLI scaffolder for file-based routing Flask apps (trident-app)."
+version = "0.2.0"
+description = "A lightweight, developer-first Flask application scaffolder."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
+keywords = ["flask", "scaffolding", "sqlite", "web-framework", "pydroid"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Web Environment",
+  "Framework :: Flask",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
+  "Topic :: Software Development :: Code Generators",
+]
 dependencies = []
+
+[project.optional-dependencies]
+dev = ["build>=1.2", "pytest>=8", "ruff>=0.6", "Flask>=3.0,<4.0"]
 
 [project.scripts]
 trident = "trident.cli:main"
 create-trident-app = "trident.cli:create_default_app"
+
+[project.urls]
+Homepage = "https://github.com/dwipa718/trident-install"
+Repository = "https://github.com/dwipa718/trident-install"
+Issues = "https://github.com/dwipa718/trident-install/issues"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
@@ -20,3 +43,6 @@ include-package-data = true
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+trident = ["templates/*", "templates/**/*", "templates/**/**/*", "templates/**/**/**/*"]

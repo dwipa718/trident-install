@@ -1,3 +1,3 @@
-"""Trident CLI package for scaffolding Flask file-based routing apps."""
+"""Trident CLI package for scaffolding lightweight Flask applications."""
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
