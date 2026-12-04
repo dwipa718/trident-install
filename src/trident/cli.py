@@ -76,11 +76,10 @@ def _copy_traversable(src, dst: Path, slug: str, display_name: str) -> None:
 def scaffold(template_name: str, app_name: str, force: bool = False) -> int:
     templates = _available_templates()
     if template_name not in templates:
-        print(
-            f"Error: unknown template '{template_name}'. "
-            f"Available templates: {', '.join(templates) or '(none)'}",
-            file=sys.stderr,
+        message = "Error: unknown template {!r}. Available templates: {}".format(
+            template_name, ", ".join(templates) or "(none)"
         )
+        print(message, file=sys.stderr)
         return 2
 
     target_dir = Path(app_name).expanduser().resolve()
